@@ -1,6 +1,7 @@
 package com.starkindustries.producer.controller;
 
 import com.starkindustries.producer.keys.Keys;
+import com.starkindustries.producer.model.Rider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,13 +15,14 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/producer")
 public class ProducerController {
 
     @Autowired
-    public KafkaTemplate<String,Object> kafkaTemplate;
+    public KafkaTemplate<String,Rider> kafkaTemplate;
 
     @PostMapping("/send")
     public ResponseEntity<?> sendMessage(@RequestParam("message") String message){
@@ -31,12 +33,18 @@ public class ProducerController {
 
         if(message!=null && !message.isEmpty()){
 
-            var messageResponse = this.kafkaTemplate.send(Keys.TOPIC_NAME,message);
+            Rider rider = Rider.builder()
+                    .riderId(UUID.randomUUID().toString())
+                    .latitude( 11.25)
+                    .longitude( 22.69)
+                    .build();
+
+            var messageResponse = this.kafkaTemplate.send(Keys.TOPIC_NAME,rider);
             if(messageResponse!=null){
                 response.put(Keys.STATUS, HttpStatus.OK);
                 response.put(Keys.STATUS_CODE,HttpStatus.OK.value());
                 response.put(Keys.MESSAGE,"Message sent successfully!!");
-                response.put(Keys.BODY,messageResponse);
+                response.put(Keys.BODY,rider);
 
                 return ResponseEntity.status(HttpStatus.OK).body(response);
             }else{

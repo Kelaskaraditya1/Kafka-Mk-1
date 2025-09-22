@@ -8,13 +8,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.MessageHeaders;
+import org.springframework.messaging.support.MessageBuilder;
+import org.springframework.util.MimeTypeUtils;
 
 
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Supplier;
 
 //@RestController
@@ -82,6 +84,20 @@ public class ProducerController {
             return rider;
         };
 
+    }
+
+    @Bean
+    public Supplier<Message<String>> processRiderStatus(){
+
+        Random random = new Random();
+        return ()->{
+            String riderId = "riderId"+random.nextInt(20);
+            String status = random.nextBoolean()?"Ride Started":"Ride Completed";
+            return MessageBuilder.withPayload(riderId+":"+status)
+                    .setHeader(KafkaHeaders.KEY,riderId.getBytes())
+                    .setHeader(MessageHeaders.CONTENT_TYPE, MimeTypeUtils.TEXT_PLAIN)
+                    .build();
+        };
     }
 
 }
